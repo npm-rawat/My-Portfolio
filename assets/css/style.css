@@ -352,11 +352,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .p-stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
 .p-stack span { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(124,92,255,.12); border: 1px solid rgba(124,92,255,.25); color: #d6ccff; }
 .p-more { margin-top: auto; }
-.p-more summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--text); padding-top: 6px; }
-.p-more summary::-webkit-details-marker { display: none; }
-.p-more summary::after { content: "+"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-2); font-size: 14px; transition: transform .3s; }
-.p-more[open] summary::after { transform: rotate(45deg); }
-.p-detail { display: grid; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border-2); font-size: 14.5px; }
+.p-toggle { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--text); padding-top: 6px; }
+.p-toggle:focus-visible { outline: 2px solid var(--violet); outline-offset: 4px; border-radius: 8px; }
+.p-toggle::after { content: "+"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-2); font-size: 14px; transition: transform .45s var(--ease), background .3s, border-color .3s; }
+.p-toggle[aria-expanded="true"]::after { transform: rotate(135deg); background: var(--violet); border-color: var(--violet); }
+/* Case-study panel: main.js sets its pixel height, so it opens and closes as one smooth slide.
+   Cards in the last row also get a negative top margin (same pixels), so they grow upward and the page below doesn't move. */
+.p-panel { height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: height .55s var(--ease), opacity .35s, visibility 0s .55s; }
+.p-panel-inner { padding-top: 14px; }
+.project.open .p-panel { opacity: 1; visibility: visible; transition: height .55s var(--ease), opacity .45s .1s, visibility 0s; }
+.project.open .p-detail > div { animation: detailIn .5s var(--ease) both; }
+.project.open .p-detail > div:nth-child(2) { animation-delay: .08s; }
+@keyframes detailIn { from { opacity: 0; transform: translateY(8px); } }
+.projects { align-items: start; }
+.projects.no-anim .project, .projects.no-anim .p-panel { transition: none !important; }
+.project { transition: transform .4s var(--ease), border-color .4s, opacity .35s, margin-top .55s var(--ease), background-color .4s, box-shadow .55s; }
+.project.open { position: relative; z-index: 5; background-color: #10121b; border-color: rgba(124,92,255,.5); }
+.project.open.up { box-shadow: 0 -30px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(124,92,255,.25); }
+.p-detail { display: grid; gap: 12px; padding-top: 14px; border-top: 1px dashed var(--border-2); font-size: 14.5px; }
 .p-detail b { display: block; font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); margin-bottom: 4px; font-weight: 500; }
 .p-detail p { margin: 0; color: var(--muted); }
 .project.hide { display: none; }

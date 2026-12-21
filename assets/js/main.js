@@ -513,7 +513,7 @@ sections.forEach(s => activeObs.observe(s));
 
 /* ---------- PROJECTS ---------- */
 const projectsEl = $("#projects");
-projectsEl.innerHTML = PROJECTS.map(p => `
+projectsEl.innerHTML = PROJECTS.map((p, i) => `
   <article class="project${p.wide ? " wide" : ""}" data-tags="${p.tags.join(" ")}">
     <div class="p-cover">
       <span class="p-badge">${p.live ? '<i class="live-dot"></i>' : ""}${esc(p.badge)}</span>
@@ -524,15 +524,67 @@ projectsEl.innerHTML = PROJECTS.map(p => `
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.summary)}</p>
       <div class="p-stack">${p.stack.map(s => `<span>${esc(s)}</span>`).join("")}</div>
-      <details class="p-more">
-        <summary>Case study</summary>
-        <div class="p-detail">
-          <div><b>The problem</b><p>${esc(p.problem)}</p></div>
-          <div><b>What I built</b><p>${esc(p.built)}</p></div>
+      <div class="p-more">
+        <button class="p-toggle" type="button" aria-expanded="false" aria-controls="pd-${i}">Case study</button>
+        <div class="p-panel" id="pd-${i}" role="region" aria-label="Case study: ${esc(p.title)}">
+          <div class="p-panel-inner">
+            <div class="p-detail">
+              <div><b>The problem</b><p>${esc(p.problem)}</p></div>
+              <div><b>What I built</b><p>${esc(p.built)}</p></div>
+            </div>
+          </div>
         </div>
-      </details>
+      </div>
     </div>
   </article>`).join("");
+
+/* Case studies: one open at a time. Cards in the last row open upward, every other row opens downward.
+   Cards keep their own height (a neighbour never stretches); collapsed cards in a row are equalised below. */
+const caseCards = $$(".project", projectsEl);
+function setCase(card, open) {
+  const panel = $(".p-panel", card), inner = $(".p-panel-inner", card);
+  const h = open ? inner.offsetHeight : 0;
+  card.classList.toggle("open", open);
+  $(".p-toggle", card).setAttribute("aria-expanded", String(open));
+  panel.style.height = h + "px";
+  card.style.marginTop = open && card.classList.contains("up") ? -h + "px" : "";
+  if (!open) setTimeout(() => { if (!card.classList.contains("open")) card.classList.remove("up"); }, 600);
+}
+function layoutCards() {
+  projectsEl.classList.add("no-anim");
+  caseCards.forEach(c => { if (c.classList.contains("open")) { c.classList.remove("up"); setCase(c, false); } c.style.minHeight = ""; });
+  const vis = caseCards.filter(c => !c.classList.contains("hide"));
+  const rows = new Map();
+  vis.forEach(c => { const k = c.offsetTop; (rows.get(k) || rows.set(k, []).get(k)).push(c); });
+  const keys = [...rows.keys()].sort((a, b) => a - b);
+  keys.forEach((k, ri) => {
+    const cards = rows.get(k), tallest = Math.max(...cards.map(c => c.offsetHeight));
+    cards.forEach(c => { c.style.minHeight = tallest + "px"; c.dataset.dir = keys.length > 1 && ri === keys.length - 1 ? "up" : "down"; });
+  });
+  projectsEl.offsetHeight;
+  requestAnimationFrame(() => projectsEl.classList.remove("no-anim"));
+}
+caseCards.forEach(card => {
+  $(".p-toggle", card).addEventListener("click", () => {
+    const opening = !card.classList.contains("open");
+    caseCards.forEach(c => { if (c !== card && c.classList.contains("open")) setCase(c, false); });
+    card.classList.toggle("up", opening && card.dataset.dir === "up");
+    setCase(card, opening);
+    if (!opening) return;
+    setTimeout(() => {   // bring the opened card fully into view once it has finished growing
+      const r = card.getBoundingClientRect(), top = r.top - 96, bottom = r.bottom - innerHeight + 24;
+      if (top < 0) scrollBy({ top, behavior: "smooth" });
+      else if (bottom > 0) scrollBy({ top: Math.min(bottom, r.top - 96), behavior: "smooth" });
+    }, 620);
+  });
+  // keep the pixel height in step if the text reflows (font load, resize)
+  new ResizeObserver(() => { if (card.classList.contains("open")) setCase(card, true); }).observe($(".p-panel-inner", card));
+});
+let lastW = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; layoutCards(); } });
+addEventListener("load", layoutCards);
+if (document.fonts) document.fonts.ready.then(layoutCards);
+layoutCards();
 
 $$(".filter").forEach(btn => btn.addEventListener("click", () => {
   $$(".filter").forEach(b => b.classList.remove("active"));
@@ -548,6 +600,7 @@ $$(".filter").forEach(btn => btn.addEventListener("click", () => {
     }
     if (show) { card.style.animation = "none"; card.offsetHeight; card.style.animation = ""; }
   });
+  layoutCards();
 }));
 
 /* ---------- TIMELINE ---------- */
