@@ -547,6 +547,7 @@ function setCase(card, open) {
   card.classList.toggle("open", open);
   $(".p-toggle", card).setAttribute("aria-expanded", String(open));
   panel.style.height = h + "px";
+  if (open) (neighbours.get(card) || []).forEach(n => shrinkCard(n, h));
 }
 /* Masonry: the grid has 1px rows and every card spans as many as it really needs (+ the gap),
    so when one card grows, the card below its neighbour moves up under it and no hole is left. */
@@ -555,9 +556,33 @@ const neighbours = new Map();
 function packCard(c) {
   c.style.gridRowEnd = "span " + Math.max(1, Math.ceil(c.offsetHeight + CARD_GAP));
 }
+/* Neighbour of an open card: it shrinks by exactly as many pixels as the open card grows, so the column keeps its height and no gap appears.
+   The cover absorbs the difference; if it would get too small the description/tags fold away too (the "small" view). */
+function shrinkCard(n, h) {
+  clearTimeout(n._t);
+  const body = $(".p-body", n), wide = n.classList.contains("wide") && getComputedStyle(n).display === "grid";
+  if (!n.dataset.nat) {   // first time: remember the natural sizes
+    n.dataset.nat = n.offsetHeight; n.style.height = n.dataset.nat + "px"; n.offsetHeight;
+    n.dataset.full = body.offsetHeight;
+    n.dataset.text = [$(":scope > p", body), $(".p-stack", body)].reduce((a, el) => a + (el ? el.offsetHeight + 12 : 0), 0);
+  }
+  const nat = +n.dataset.nat, full = +n.dataset.full, text = +n.dataset.text;
+  const compact = wide ? nat - h < full : nat - h - full < 90;
+  n.classList.toggle("compact", compact);
+  const bodyNow = compact ? full - text : full;
+  const min = wide ? bodyNow : bodyNow + 60;
+  n.classList.add("shrink");
+  n.style.height = Math.max(nat - h, min) + "px";
+}
+function releaseCard(n) {
+  if (!n.dataset.nat) return;
+  n.classList.remove("compact");
+  n.style.height = n.dataset.nat + "px";
+  n._t = setTimeout(() => { n.classList.remove("shrink"); n.style.height = ""; delete n.dataset.nat; delete n.dataset.full; delete n.dataset.text; }, 650);
+}
 function layoutCards() {
   projectsEl.classList.add("no-anim");
-  caseCards.forEach(c => { if (c.classList.contains("open")) setCase(c, false); c.classList.remove("compact"); c.style.minHeight = ""; c.style.gridRowEnd = ""; c.style.gridColumn = ""; c.style.removeProperty("--cov"); });
+  caseCards.forEach(c => { if (c.classList.contains("open")) setCase(c, false); c.classList.remove("compact", "shrink"); clearTimeout(c._t); c.style.height = ""; delete c.dataset.nat; delete c.dataset.full; delete c.dataset.text; c.style.minHeight = ""; c.style.gridRowEnd = ""; c.style.gridColumn = ""; c.style.removeProperty("--cov"); });
   const vis = caseCards.filter(c => !c.classList.contains("hide"));
   // pin each cover's height in px so it can animate between the medium and small view
   vis.forEach(c => { if (!c.classList.contains("wide")) c.style.setProperty("--cov", $(".p-cover", c).offsetHeight + "px"); });
@@ -592,8 +617,8 @@ caseCards.forEach(card => {
   $(".p-toggle", card).addEventListener("click", () => {
     const opening = !card.classList.contains("open");
     caseCards.forEach(c => { if (c !== card && c.classList.contains("open")) setCase(c, false); });
-    caseCards.forEach(c => c.classList.remove("compact"));
-    if (opening) (neighbours.get(card) || []).forEach(n => n.classList.add("compact"));
+    const keep = opening ? neighbours.get(card) || [] : [];
+    caseCards.forEach(c => { if (!keep.includes(c)) releaseCard(c); });
     setCase(card, opening);
     if (!opening) return;
     setTimeout(() => {   // bring the opened card fully into view once it has finished growing
