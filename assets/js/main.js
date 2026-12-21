@@ -799,6 +799,24 @@ $$("input, textarea", form).forEach(el => el.addEventListener("input", () => el.
 applyIntent();
 go(0, { focus: false, instant: true });
 
+/* Message box: it can be dragged taller, but only as far as the card's spare room goes, so the card never grows
+   and the dots + buttons stay inside it. The default (minimum) height is unchanged. */
+const msgBox = $("#f-msg"), msgStep = $('.step[data-step="3"]', form);
+let msgDefault = 0;
+function fitMessageBox() {
+  if (!msgBox.style.height) msgDefault = msgBox.offsetHeight;   // the untouched, default height
+  const cs = getComputedStyle(form), gap = parseFloat(cs.rowGap) || 0;
+  // everything in the card except the steps area keeps its size; whatever is left over belongs to the steps
+  const others = [...form.children].filter(el => el !== stepsEl && !el.matches(".hp, .success") && !el.hidden && getComputedStyle(el).position !== "absolute");
+  const fixed = others.reduce((s, el) => { const c = getComputedStyle(el); return s + el.offsetHeight + (parseFloat(c.marginTop) || 0) + (parseFloat(c.marginBottom) || 0); }, 0) + gap * others.length;
+  const stepsRoom = form.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - fixed;
+  const extras = $(".field", msgStep).offsetHeight - msgBox.offsetHeight;   // error text etc. under the box
+  msgBox.style.maxHeight = Math.floor(Math.max(msgDefault, stepsRoom - extras)) + "px";
+}
+new ResizeObserver(fitMessageBox).observe(form);
+addEventListener("load", fitMessageBox);
+if (document.fonts) document.fonts.ready.then(fitMessageBox);
+
 function confetti() {
   if (reduceMotion) return;
   const colors = ["#7c5cff", "#22d3ee", "#f472b6", "#34d399", "#fbbf24"];
@@ -855,6 +873,7 @@ form.addEventListener("submit", async e => {
       showSuccess("Your email app should open with the message ready. Just hit send there.");
     }
     form.reset();
+    msgBox.style.height = "";
     roleDD.reset();
     applyIntent();
     go(0, { focus: false });
