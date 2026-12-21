@@ -570,6 +570,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .form .field input:focus, .form .field textarea:focus { background: #0c0d17; box-shadow: inset 5px 5px 12px rgba(0,0,0,.65), inset -3px -3px 9px var(--neo-hi), 0 0 0 2px rgba(124,92,255,.55), 0 0 24px rgba(124,92,255,.22); }
 .form .field.invalid input, .form .field.invalid textarea { box-shadow: inset 5px 5px 12px rgba(0,0,0,.65), inset -3px -3px 9px var(--neo-hi), 0 0 0 2px rgba(251,113,133,.6); }
 .form .field textarea { resize: none; min-height: 138px; }
+/* themed scrollbar (textarea + role list): slim gradient thumb on a transparent track, no arrow buttons */
+.form textarea::-webkit-scrollbar, .dd-list::-webkit-scrollbar { width: 12px; height: 12px; }
+.form textarea::-webkit-scrollbar-track, .dd-list::-webkit-scrollbar-track { background: transparent; margin: 16px 0; }
+.form textarea::-webkit-scrollbar-thumb, .dd-list::-webkit-scrollbar-thumb { border-radius: 99px; border: 4px solid transparent; background: linear-gradient(var(--violet), var(--cyan)) padding-box; box-shadow: 0 0 10px rgba(124,92,255,.5); min-height: 40px; }
+.form textarea::-webkit-scrollbar-thumb:hover, .dd-list::-webkit-scrollbar-thumb:hover { border-width: 3px; }
+.form textarea::-webkit-scrollbar-button, .dd-list::-webkit-scrollbar-button { display: none; }
+.form textarea::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) { .form textarea, .dd-list { scrollbar-width: thin; scrollbar-color: #7c5cff transparent; } }
+/* the floating label gets a soft backing, so text scrolling up never collides with it */
+.form .field textarea:focus + label, .form .field textarea:not(:placeholder-shown) + label { top: 2px; left: 2px; right: 18px; padding: 8px 16px 14px; border-radius: 17px 17px 0 0; background: linear-gradient(#0a0b12 55%, transparent); }
+.form .field textarea { padding-top: 30px; }
 .form .dd-btn { border: 0; border-radius: 18px; background: #0b0c14; box-shadow: inset 5px 5px 12px rgba(0,0,0,.65), inset -3px -3px 9px var(--neo-hi); }
 .form .dd-btn:hover { border: 0; }
 .form .dropdown.open .dd-btn, .form .dd-btn:focus-visible { border: 0; background: #0c0d17; box-shadow: inset 5px 5px 12px rgba(0,0,0,.65), inset -3px -3px 9px var(--neo-hi), 0 0 0 2px rgba(124,92,255,.55); }
