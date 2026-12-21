@@ -550,18 +550,41 @@ function setCase(card, open) {
   card.style.marginTop = open && card.classList.contains("up") ? -h + "px" : "";
   if (!open) setTimeout(() => { if (!card.classList.contains("open")) card.classList.remove("up"); }, 600);
 }
+/* Masonry: the grid has 1px rows and every card spans as many as it really needs (+ the gap),
+   so when one card grows, the card below its neighbour moves up under it and no hole is left. */
+const CARD_GAP = 22;
+function packCard(c) {
+  const mt = parseFloat(getComputedStyle(c).marginTop) || 0;   // negative while an upward card is open
+  c.style.gridRowEnd = "span " + Math.max(1, Math.ceil(c.offsetHeight + mt + CARD_GAP));
+}
 function layoutCards() {
   projectsEl.classList.add("no-anim");
-  caseCards.forEach(c => { if (c.classList.contains("open")) { c.classList.remove("up"); setCase(c, false); } c.style.minHeight = ""; });
+  caseCards.forEach(c => { if (c.classList.contains("open")) { c.classList.remove("up"); setCase(c, false); } c.style.minHeight = ""; c.style.gridRowEnd = ""; c.style.gridColumn = ""; });
   const vis = caseCards.filter(c => !c.classList.contains("hide"));
-  const rows = new Map();
-  vis.forEach(c => { const k = c.offsetTop; (rows.get(k) || rows.set(k, []).get(k)).push(c); });
-  const keys = [...rows.keys()].sort((a, b) => a - b);
-  keys.forEach((k, ri) => {
-    const cards = rows.get(k), tallest = Math.max(...cards.map(c => c.offsetHeight));
-    cards.forEach(c => { c.style.minHeight = tallest + "px"; c.dataset.dir = keys.length > 1 && ri === keys.length - 1 ? "up" : "down"; });
+  // collapsed cards that sit side by side start with the same height
+  const cols = getComputedStyle(projectsEl).gridTemplateColumns.split(" ").length;
+  const rows = []; let cur = [];
+  vis.forEach(c => {
+    if (cols < 2 || c.classList.contains("wide")) { if (cur.length) rows.push(cur); cur = []; rows.push([c]); }
+    else { cur.push(c); if (cur.length === cols) { rows.push(cur); cur = []; } }
   });
+  if (cur.length) rows.push(cur);
+  rows.forEach(r => {
+    const t = Math.max(...r.map(c => c.offsetHeight));
+    // each card stays in its own column, so packing only closes gaps vertically and never swaps sides
+    r.forEach((c, k) => { c.style.minHeight = t + "px"; if (cols > 1 && !c.classList.contains("wide")) c.style.gridColumn = String(k + 1); });
+  });
+  vis.forEach(packCard);
   projectsEl.offsetHeight;
+  // a card opens upward when nothing sits below it in its column and something sits above
+  const rect = vis.map(c => c.getBoundingClientRect());
+  const overlap = (a, b) => b.left < a.right - 1 && b.right > a.left + 1;
+  vis.forEach((c, i) => {
+    const a = rect[i];
+    const below = rect.some((b, j) => j !== i && b.top >= a.bottom - 1 && overlap(a, b));
+    const above = rect.some((b, j) => j !== i && b.bottom <= a.top + 1 && overlap(a, b));
+    c.dataset.dir = !below && above ? "up" : "down";
+  });
   requestAnimationFrame(() => projectsEl.classList.remove("no-anim"));
 }
 caseCards.forEach(card => {
@@ -577,6 +600,7 @@ caseCards.forEach(card => {
       else if (bottom > 0) scrollBy({ top: Math.min(bottom, r.top - 96), behavior: "smooth" });
     }, 620);
   });
+  new ResizeObserver(() => packCard(card)).observe(card);   // re-pack every frame while the card grows or shrinks
   // keep the pixel height in step if the text reflows (font load, resize)
   new ResizeObserver(() => { if (card.classList.contains("open")) setCase(card, true); }).observe($(".p-panel-inner", card));
 });
