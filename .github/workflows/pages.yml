@@ -3,7 +3,7 @@ name: Deploy portfolio
 # Static site: no build step. Copies the site files into _site and publishes them to GitHub Pages.
 on:
   push:
-    branches: [main]
+    branches: [develop]
   workflow_dispatch:
 
 permissions:
