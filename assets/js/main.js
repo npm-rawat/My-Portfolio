@@ -748,55 +748,6 @@ const roleDD = (function () {
   return { reset: () => choose(0, false) };
 })();
 
-/* ---------- DOT MATRIX: hero wave field ---------- */
-(function dotField() {
-  const cv = $("#dotfield"), ctx = cv.getContext("2d");
-  const hero = $(".hero");
-  let w = 0, h = 0, dpr = 1, raf = 0, visible = true;
-  const mouse = { x: -9999, y: -9999, t: 0 };
-  const GAP = 18;
-
-  function size() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    w = hero.clientWidth; h = hero.clientHeight;
-    cv.width = w * dpr; cv.height = h * dpr;
-    cv.style.width = w + "px"; cv.style.height = h + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  function draw(t) {
-    ctx.clearRect(0, 0, w, h);
-    const s = t / 1000;
-    for (let y = GAP / 2; y < h; y += GAP) {
-      for (let x = GAP / 2; x < w; x += GAP) {
-        // slow diagonal wave
-        let a = 0.5 + 0.5 * Math.sin(x * 0.018 + y * 0.012 - s * 1.1);
-        a = a * a * a * 0.55;
-        // ripple rings from the last pointer position
-        const d = Math.hypot(x - mouse.x, y - mouse.y);
-        if (d < 320) a += Math.max(0, Math.sin(d * 0.06 - s * 7)) * (1 - d / 320) * 0.9;
-        if (a < 0.04) continue;
-        const k = x / w;                          // violet → cyan across the width
-        const r = Math.round(124 + (34 - 124) * k), g = Math.round(92 + (211 - 92) * k), b = Math.round(255 + (238 - 255) * k);
-        const sz = 1.2 + Math.min(a, 1) * 1.8;
-        ctx.fillStyle = `rgba(${r},${g},${b},${Math.min(a, 0.9).toFixed(3)})`;
-        ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
-      }
-    }
-    if (!reduceMotion && visible) raf = requestAnimationFrame(draw);
-  }
-  hero.addEventListener("pointermove", e => {
-    const r = hero.getBoundingClientRect();
-    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
-  }, { passive: true });
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    if (visible && !raf && !reduceMotion) raf = requestAnimationFrame(draw);
-    if (!visible) { cancelAnimationFrame(raf); raf = 0; }
-  }).observe(hero);
-  addEventListener("resize", () => { size(); if (reduceMotion) draw(0); });
-  size();
-  raf = requestAnimationFrame(draw);
-})();
 
 
 /* ---------- DIRECTIONAL CIRCULAR FILL ---------- */

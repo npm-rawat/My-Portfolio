@@ -119,23 +119,21 @@
   <main id="main">
     <!-- ============ HERO ============ -->
     <section class="hero" id="home">
-      <!-- Dot-matrix wave field (canvas, main.js); ripples from the cursor -->
-      <canvas class="dotfield" id="dotfield" aria-hidden="true"></canvas>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="status reveal"><span class="pulse"></span> Open to full-stack &amp; senior frontend roles</div>
           <p class="hero-hello reveal"><svg class="icon"><use href="#i-terminal"/></svg>Hi, I'm Anupam Rawat</p>
           <h1 class="hero-title reveal">
             I build <span class="grad">full-stack</span><br>
             web apps that<br>
             <span class="type-wrap"><span class="typed" id="typed">ship to production</span><span class="caret">|</span></span>
           </h1>
-          <p class="hero-sub reveal">Senior Software Engineer at Ksolves with 4+ years building enterprise products end to end: Angular and React interfaces, Node.js and AWS Lambda services, PostgreSQL and DynamoDB data, and real-time AI assistants over WebSockets.</p>
+          <p class="hero-sub reveal">Senior Software Engineer at Ksolves. Angular, React, Node.js and AWS Lambda, with real-time AI assistants over WebSockets.</p>
           <div class="hero-ctas reveal">
             <a href="#contact" class="btn btn-primary fx fx-light">Let's work together <svg class="icon arr"><use href="#i-arrow-right"/></svg></a>
             <a href="#work" class="btn btn-ghost fx">See my work</a>
             <a href="assets/Anupam_Rawat_Resume.pdf" class="btn btn-link" download><svg class="icon"><use href="#i-download"/></svg>Résumé</a>
           </div>
+          <div class="status reveal"><span class="pulse"></span> Open to full-stack &amp; senior frontend roles</div>
           <div class="hero-meta reveal">
             <span class="meta-item"><svg class="icon"><use href="#i-map-pin"/></svg>Ahmedabad, India</span>
             <span class="dot-sep"></span>
@@ -147,33 +145,14 @@
 
         <div class="hero-visual reveal">
           <div class="portrait-wrap">
-            <svg class="orbit" viewBox="0 0 400 400" aria-hidden="true">
-              <defs>
-                <linearGradient id="og" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/>
-                </linearGradient>
-              </defs>
-              <circle cx="200" cy="200" r="190" fill="none" stroke="url(#og)" stroke-width="1.5" stroke-dasharray="4 10" opacity=".7"/>
-              <circle cx="200" cy="200" r="160" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
-            </svg>
             <div class="portrait">
               <img src="assets/img/portrait.webp" alt="Portrait of Anupam Rawat" width="520" height="520">
             </div>
             <span class="chip-float cf-1" style="--c:#dd0031"><img src="assets/img/devicon/angular/angular-original.svg" alt="" width="22" height="22">Angular</span>
             <span class="chip-float cf-2" style="--c:#5fa04e"><img src="assets/img/devicon/nodejs/nodejs-original.svg" alt="" width="22" height="22">Node.js</span>
-            <span class="chip-float cf-3" style="--c:#ff9900"><svg class="icon lambda-ico" aria-hidden="true"><use href="#i-lambda"/></svg>AWS Lambda</span>
             <span class="chip-float cf-4" style="--c:#61dafb"><img src="assets/img/devicon/react/react-original.svg" alt="" width="22" height="22">React</span>
-            <span class="chip-float cf-5" style="--c:#336791"><img src="assets/img/devicon/postgresql/postgresql-original.svg" alt="" width="22" height="22">PostgreSQL</span>
           </div>
 
-          <div class="code-card" aria-hidden="true">
-            <div class="code-head"><i></i><i></i><i></i><span>assistant.stream.ts</span></div>
-<pre><code><span class="k">const</span> stream$ = <span class="f">webSocket</span>(url).<span class="f">pipe</span>(
-  <span class="f">timeout</span>({ each: <span class="n">30_000</span> }),
-  <span class="f">retry</span>({ count: <span class="n">3</span> }),
-  <span class="f">takeUntil</span>(<span class="v">destroy$</span>)
-);</code></pre>
-          </div>
         </div>
       </div>
 
@@ -186,12 +165,6 @@
         </div>
       </div>
 
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span>Angular</span><span>TypeScript</span><span>RxJS</span><span>NgRx</span><span>React</span><span>Node.js</span><span>AWS Lambda</span><span>PostgreSQL</span><span>DynamoDB</span><span>WebSockets</span><span>Chart.js</span><span>EventBridge</span><span>CloudFormation</span><span>Angular Material</span>
-          <span>Angular</span><span>TypeScript</span><span>RxJS</span><span>NgRx</span><span>React</span><span>Node.js</span><span>AWS Lambda</span><span>PostgreSQL</span><span>DynamoDB</span><span>WebSockets</span><span>Chart.js</span><span>EventBridge</span><span>CloudFormation</span><span>Angular Material</span>
-        </div>
-      </div>
     </section>
 
     <!-- ============ ABOUT / STACK LAYERS ============ -->
