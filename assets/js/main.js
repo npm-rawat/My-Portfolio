@@ -21,7 +21,7 @@ const ROLES = [
   "fit any device",
 ];
 
-const DEVICON = "https://cdn.jsdelivr.net/npm/devicon@2.16.0/icons/";
+const DEVICON = "assets/img/devicon/";
 /* Each skill shows either a real logo (i: devicon path) or a line icon from the
    sprite in index.html (ic: icon id, c: its color). mono: true turns a dark logo white. */
 const SKILLS = {
@@ -590,16 +590,12 @@ const countObs = new IntersectionObserver(entries => {
 $$("[data-count]").forEach(el => countObs.observe(el));
 
 /* ---------- POINTER EFFECTS ---------- */
-const glow = $("#cursorGlow");
 if (!reduceMotion && matchMedia("(pointer: fine)").matches) {
-  addEventListener("pointermove", e => { glow.style.left = e.clientX + "px"; glow.style.top = e.clientY + "px"; }, { passive: true });
   $$(".svc").forEach(card => card.addEventListener("pointermove", e => {
     const r = card.getBoundingClientRect();
     card.style.setProperty("--mx", `${e.clientX - r.left}px`);
     card.style.setProperty("--my", `${e.clientY - r.top}px`);
   }));
-} else {
-  glow.style.display = "none";
 }
 
 /* ---------- CONTACT FORM ---------- */
@@ -802,70 +798,6 @@ const roleDD = (function () {
   raf = requestAnimationFrame(draw);
 })();
 
-/* ---------- DOT MATRIX: LED ticker in the contact section ---------- */
-(function ledTicker() {
-  const cv = $("#led"), ctx = cv.getContext("2d");
-  const TEXT = "LET'S BUILD SOMETHING • OPEN TO FULL-STACK ROLES • HIRE ME • ";
-  const F = { // 5×7 font, one string per row
-    A: "01110 10001 10001 11111 10001 10001 10001", B: "11110 10001 10001 11110 10001 10001 11110",
-    C: "01110 10001 10000 10000 10000 10001 01110", D: "11110 10001 10001 10001 10001 10001 11110",
-    E: "11111 10000 10000 11110 10000 10000 11111", F: "11111 10000 10000 11110 10000 10000 10000",
-    G: "01110 10001 10000 10111 10001 10001 01111", H: "10001 10001 10001 11111 10001 10001 10001",
-    I: "01110 00100 00100 00100 00100 00100 01110", K: "10001 10010 10100 11000 10100 10010 10001",
-    L: "10000 10000 10000 10000 10000 10000 11111", M: "10001 11011 10101 10101 10001 10001 10001",
-    N: "10001 10001 11001 10101 10011 10001 10001", O: "01110 10001 10001 10001 10001 10001 01110",
-    P: "11110 10001 10001 11110 10000 10000 10000", R: "11110 10001 10001 11110 10100 10010 10001",
-    S: "01111 10000 10000 01110 00001 00001 11110", T: "11111 00100 00100 00100 00100 00100 00100",
-    U: "10001 10001 10001 10001 10001 10001 01110", "-": "00000 00000 00000 11111 00000 00000 00000",
-    "'": "00100 00100 01000 00000 00000 00000 00000", "•": "00000 00000 01110 01110 01110 00000 00000",
-    " ": "00000 00000 00000 00000 00000 00000 00000",
-  };
-  // Build the message as columns of 7 bits (1 blank column between letters)
-  const cols = [];
-  for (const ch of TEXT) {
-    const rows = (F[ch] || F[" "]).split(" ");
-    for (let c = 0; c < 5; c++) cols.push(rows.map(r => r[c] === "1"));
-    cols.push(Array(7).fill(false));
-  }
-  let pitch = 7, w = 0, h = 0, dpr = 1, raf = 0, visible = false, offset = 0, last = 0;
-
-  function size() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    pitch = innerWidth < 600 ? 5 : 7;
-    w = cv.parentElement.clientWidth - 20; h = pitch * 7 + pitch * 2;   // minus the frame's side padding
-    cv.width = w * dpr; cv.height = h * dpr;
-    cv.style.width = w + "px"; cv.style.height = h + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  function draw(t) {
-    const dt = last ? Math.min(t - last, 50) : 16; last = t;
-    if (!reduceMotion) offset += dt * 0.012;                 // columns per ms
-    ctx.clearRect(0, 0, w, h);
-    const n = Math.ceil(w / pitch), shift = Math.floor(offset), r = pitch * 0.32;
-    for (let c = 0; c < n; c++) {
-      const col = cols[(c + shift) % cols.length];
-      const k = c / n;
-      const lit = `rgb(${Math.round(167 + (34 - 167) * k)},${Math.round(139 + (211 - 139) * k)},${Math.round(250 + (238 - 250) * k)})`;
-      for (let y = 0; y < 7; y++) {
-        const x0 = c * pitch + pitch / 2, y0 = pitch + y * pitch + pitch / 2;
-        ctx.beginPath();
-        ctx.arc(x0, y0, r, 0, Math.PI * 2);
-        if (col[y]) { ctx.fillStyle = lit; ctx.shadowColor = lit; ctx.shadowBlur = 6; }
-        else { ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.shadowBlur = 0; }
-        ctx.fill();
-      }
-    }
-    ctx.shadowBlur = 0;
-    if (visible && !reduceMotion) raf = requestAnimationFrame(draw);
-  }
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    if (visible && !raf) { last = 0; raf = requestAnimationFrame(draw); }
-    if (!visible) { cancelAnimationFrame(raf); raf = 0; }
-  }).observe(cv);
-  addEventListener("resize", () => { size(); draw(performance.now()); });
-  size(); draw(0);
-})();
 
 /* ---------- DIRECTIONAL CIRCULAR FILL ---------- */
 function fxPoint(el, e) {

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://npm-rawat.github.io/My-Portfolio/sitemap.xml

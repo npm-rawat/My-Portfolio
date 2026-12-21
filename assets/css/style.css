@@ -78,11 +78,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .orb-c { width: 380px; height: 380px; background: #be185d; bottom: -180px; left: 35%; animation-delay: -12s; opacity: .18; }
 @keyframes drift { to { transform: translate(60px, 40px) scale(1.12); } }
 
-.cursor-glow {
-  position: fixed; width: 420px; height: 420px; border-radius: 50%; pointer-events: none; z-index: -1;
-  background: radial-gradient(circle, rgba(124,92,255,.14), transparent 65%);
-  transform: translate(-50%, -50%); left: -500px; top: -500px; transition: opacity .3s;
-}
 
 .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; }
 .progress span { display: block; height: 100%; width: 0; background: var(--grad); box-shadow: 0 0 12px var(--violet); }
@@ -509,15 +504,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .other-ico .icon { width: 18px; height: 18px; }
 .other-field::before { content: ""; position: absolute; left: calc(50% + 30px); top: -14px; width: 2px; height: 12px; background: linear-gradient(transparent, var(--violet)); border-radius: 2px; }
 
-/* Dot-matrix: hero wave canvas + LED ticker */
+/* Dot-matrix: hero wave canvas */
 .dotfield { position: absolute; inset: 0; z-index: -1; pointer-events: none; mask-image: radial-gradient(ellipse 90% 75% at 55% 40%, #000 35%, transparent 85%); -webkit-mask-image: radial-gradient(ellipse 90% 75% at 55% 40%, #000 35%, transparent 85%); }
-.led {
-  position: relative; margin-bottom: 22px; padding: 4px 10px; border-radius: 16px; overflow: hidden;
-  background: linear-gradient(180deg, #0b0c14, #07080d); border: 1px solid var(--border-2);
-  box-shadow: inset 0 2px 14px rgba(0,0,0,.7), 0 20px 50px -30px rgba(124,92,255,.6);
-}
-.led::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #07080d, transparent 8%, transparent 92%, #07080d), linear-gradient(180deg, rgba(255,255,255,.05), transparent 40%); }
-.led canvas { display: block; }
 
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .btn-send { --h: 54px; width: 100%; font-size: 16px; margin-top: 4px; overflow: hidden; }
@@ -605,3 +593,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .reveal { opacity: 1; transform: none; }
   .launch .plane, .launch .trail { animation: none; stroke-dashoffset: 0; }
 }
+
+.skip-link { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: #fff; color: #0b0717; font-weight: 600; transition: top .2s; }
+.skip-link:focus { top: 12px; }

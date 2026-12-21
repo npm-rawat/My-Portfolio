@@ -7,11 +7,12 @@ A static, single-page portfolio (HTML + CSS + vanilla JS). There's no build step
 ```
 Portfolio/
 ├── index.html              ← page layout and sections
+├── 404.html, robots.txt, sitemap.xml
 ├── .nojekyll               ← tells GitHub Pages to serve files as they are
 ├── assets/
 │   ├── css/style.css       ← all styling (colors at the top under :root)
 │   ├── js/main.js          ← content data, animations, contact form
-│   ├── img/                ← portrait, project screenshot, favicon
+│   ├── img/                ← portrait, project screenshot, favicon set, og-card.jpg, devicon/ (local tech icons)
 │   └── Anupam_Rawat_Resume.pdf   ← résumé download button
 ```
 
@@ -25,7 +26,7 @@ npx serve .
 
 ## Publish on GitHub Pages
 
-This repo deploys with GitHub Actions (`.github/workflows/pages.yml`). Every push to `main` copies `index.html`, `assets/` and `.nojekyll` into a `_site` folder and publishes it. There's no build step.
+This repo deploys with GitHub Actions (`.github/workflows/pages.yml`). Every push to `main` copies `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `assets/` and `.nojekyll` into a `_site` folder and publishes it. There's no build step.
 
 1. Commit and push to `main`:
    ```powershell
