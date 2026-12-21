@@ -377,10 +377,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .process span { color: var(--muted); font-size: 13.5px; }
 
 .timeline { list-style: none; margin: 0; padding: 0 0 0 28px; position: relative; }
-.timeline::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--violet), var(--cyan), transparent); border-radius: 2px; }
-.tl { position: relative; padding: 0 0 34px 24px; }
-.tl::before { content: ""; position: absolute; left: -27px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 3px solid var(--violet); box-shadow: 0 0 0 5px rgba(124,92,255,.15); }
-.tl.now::before { border-color: var(--green); box-shadow: 0 0 0 5px rgba(52,211,153,.18); animation: pulse 2s infinite; }
+.timeline::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: rgba(255,255,255,.08); border-radius: 2px; }
+/* Light ray: grows down the line as the page scrolls (main.js sets --ray). The head glows. */
+.timeline::after {
+  content: ""; position: absolute; left: 1px; top: 8px; width: 14px; height: max(calc(var(--ray, 0px) - 8px), 0px); pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 100%, #fff 0, #a5f3fc 1.5px, rgba(34,211,238,.55) 4px, transparent 7px) bottom / 14px 14px no-repeat,
+    linear-gradient(var(--violet), var(--cyan)) center / 2px 100% no-repeat;
+  filter: drop-shadow(0 0 5px rgba(34,211,238,.55));
+}
+.tl { position: relative; padding: 0 0 34px 24px; opacity: 0; transform: translateX(18px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.tl.lit { opacity: 1; transform: none; }
+.tl::before { content: ""; position: absolute; left: -27px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 3px solid #3a3f56; transition: border-color .4s, box-shadow .4s; }
+.tl.lit::before { border-color: var(--violet); box-shadow: 0 0 0 5px rgba(124,92,255,.15), 0 0 16px rgba(124,92,255,.55); }
+.tl.now.lit::before { border-color: var(--green); box-shadow: 0 0 0 5px rgba(52,211,153,.18); animation: pulse 2s infinite; }
 .tl-period { font-family: var(--mono); font-size: 12.5px; color: var(--cyan); }
 .tl h3 { font-family: var(--display); font-size: 20px; margin: 4px 0 4px; letter-spacing: -.01em; }
 .tl .tl-stack { font-size: 13px; color: var(--dim); margin-bottom: 10px; }

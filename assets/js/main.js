@@ -552,12 +552,39 @@ $$(".filter").forEach(btn => btn.addEventListener("click", () => {
 
 /* ---------- TIMELINE ---------- */
 $("#timeline").innerHTML = TIMELINE.map(t => `
-  <li class="tl reveal${t.now ? " now" : ""}">
+  <li class="tl${t.now ? " now" : ""}">
     <span class="tl-period">${esc(t.period)}</span>
     <h3>${esc(t.title)}</h3>
     <div class="tl-stack">${esc(t.stack)}</div>
     <ul>${t.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
   </li>`).join("");
+
+/* ---------- TIMELINE RAY: a light ray runs down the line as you scroll; entries appear as it reaches them ---------- */
+(function timelineRay() {
+  const tl = $("#timeline"), items = $$(".tl", tl);
+  if (reduceMotion) {
+    tl.style.setProperty("--ray", tl.offsetHeight + "px");
+    items.forEach(li => li.classList.add("lit"));
+    return;
+  }
+  let ray = 0, target = 0, raf = 0;
+  const tick = () => {
+    ray += (target - ray) * 0.1;
+    if (Math.abs(target - ray) < 0.5) ray = target;
+    tl.style.setProperty("--ray", ray + "px");
+    items.forEach(li => { if (ray >= li.offsetTop + 12) li.classList.add("lit"); });
+    raf = ray === target ? 0 : requestAnimationFrame(tick);
+  };
+  const onScroll = () => {
+    const r = tl.getBoundingClientRect();
+    // the ray follows a line 65% down the viewport, and never retreats once it has passed
+    target = Math.max(target, Math.min(innerHeight * 0.65 - r.top, r.height - 8));
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  onScroll();
+})();
 
 /* ---------- REVEAL + COUNTERS ---------- */
 const revealObs = new IntersectionObserver(entries => {
