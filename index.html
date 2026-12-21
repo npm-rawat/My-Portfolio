@@ -362,31 +362,46 @@
           </div>
 
           <form class="form" id="contactForm" novalidate>
-            <fieldset class="intent">
-              <legend>I'd like to…</legend>
-              <label><input type="radio" name="intent" value="Hire full-time" checked><span><svg class="icon"><use href="#i-briefcase"/></svg>Hire full-time</span></label>
-              <label><input type="radio" name="intent" value="Freelance / contract"><span><svg class="icon"><use href="#i-rocket"/></svg>Contract project</span></label>
+            <fieldset class="intent" style="--i:0">
+              <legend class="sr-only">I'd like to…</legend>
+              <span class="intent-pill" aria-hidden="true"></span>
+              <label><input type="radio" name="intent" value="Hire full-time" checked><span><svg class="icon"><use href="#i-briefcase"/></svg>Hire</span></label>
+              <label><input type="radio" name="intent" value="Freelance / contract"><span><svg class="icon"><use href="#i-rocket"/></svg>Contract</span></label>
               <label><input type="radio" name="intent" value="Just saying hi"><span><svg class="icon"><use href="#i-message"/></svg>Say hi</span></label>
             </fieldset>
 
-            <div class="row">
-              <div class="field">
-                <input id="f-name" name="name" type="text" placeholder=" " autocomplete="name" required>
-                <label for="f-name">Your name</label>
-                <small class="err">Please tell me your name.</small>
-              </div>
-              <div class="field">
-                <input id="f-email" name="email" type="email" placeholder=" " autocomplete="email" required>
-                <label for="f-email">Work email</label>
-                <small class="err">I need a valid email to reply.</small>
-              </div>
+            <div class="ring" id="ring" aria-hidden="true">
+              <span class="ring-icon"><svg class="icon"><use href="#i-user"/></svg></span>
             </div>
-            <div class="row">
-              <div class="field">
-                <input id="f-company" name="company" type="text" placeholder=" " autocomplete="organization">
-                <label for="f-company">Company (optional)</label>
+            <div class="step-head" aria-live="polite">
+              <h3 id="stepTitle">What's your name?</h3>
+              <p id="stepSub">So I know who I'm replying to</p>
+            </div>
+
+            <div class="steps" id="steps">
+              <div class="step active" data-step="0">
+                <div class="field has-ico">
+                  <span class="f-ico" aria-hidden="true"><svg class="icon"><use href="#i-user"/></svg></span>
+                  <input id="f-name" name="name" type="text" placeholder=" " autocomplete="name" required>
+                  <label for="f-name">Your name</label>
+                  <small class="err">Please tell me your name.</small>
+                </div>
               </div>
-              <!-- Custom themed dropdown (keyboard: Enter/Space/↑/↓/Esc). The hidden input carries the value. -->
+              <div class="step" data-step="1">
+                <div class="field has-ico">
+                  <span class="f-ico" aria-hidden="true"><svg class="icon"><use href="#i-mail"/></svg></span>
+                  <input id="f-email" name="email" type="email" placeholder=" " autocomplete="email" required>
+                  <label for="f-email">Work email</label>
+                  <small class="err">I need a valid email to reply.</small>
+                </div>
+              </div>
+              <div class="step" data-step="2">
+                <div class="field has-ico">
+                  <span class="f-ico" aria-hidden="true"><svg class="icon"><use href="#i-briefcase"/></svg></span>
+                  <input id="f-company" name="company" type="text" placeholder=" " autocomplete="organization">
+                  <label for="f-company">Company (optional)</label>
+                </div>
+                <!-- Custom themed dropdown (keyboard: Enter/Space/↑/↓/Esc). The hidden input carries the value. -->
               <div class="field dropdown" id="roleDropdown">
                 <input type="hidden" name="role" id="f-role" value="Full-Stack Developer">
                 <button type="button" class="dd-btn" id="roleBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="roleList" aria-labelledby="roleLabel roleBtn">
@@ -403,7 +418,7 @@
                   <li role="option" id="ro-4" data-value="Other" aria-selected="false"><span class="dd-ico"><svg class="icon"><use href="#i-message"/></svg></span><span>Other</span><svg class="icon dd-check"><use href="#i-check"/></svg></li>
                 </ul>
               </div>
-            </div>
+
             <!-- Shown only when "Other" is picked above; its text is sent as the role -->
             <div class="reveal-box" id="otherBox">
               <div class="reveal-inner">
@@ -415,17 +430,26 @@
                 </div>
               </div>
             </div>
-            <div class="field">
-              <textarea id="f-msg" name="message" rows="5" placeholder=" " required minlength="10"></textarea>
-              <label for="f-msg">Tell me about the role or project</label>
-              <small class="err">A few words about it, please (10+ characters).</small>
+              </div>
+              <div class="step" data-step="3">
+                <div class="field">
+                  <textarea id="f-msg" name="message" rows="5" placeholder=" " required minlength="10"></textarea>
+                  <label for="f-msg">Tell me about the role or project</label>
+                  <small class="err">A few words about it, please (10+ characters).</small>
+                </div>
+              </div>
             </div>
             <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-            <button class="btn btn-primary btn-send fx fx-light" type="submit">
-              <span class="send-label">Send message</span>
-              <svg class="send-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
-            </button>
+            <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+            <div class="stepper">
+              <button type="button" class="round back" id="backBtn" aria-label="Back" hidden><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+              <button type="button" class="round next" id="nextBtn" aria-label="Next">
+                <svg class="icon i-next" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                <svg class="send-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+                <span class="send-label sr-only">Send message</span>
+              </button>
+            </div>
             <p class="form-note" id="formNote" role="status" aria-live="polite"></p>
 
             <div class="success" id="success" hidden>

@@ -682,26 +682,98 @@ if (!reduceMotion && matchMedia("(pointer: fine)").matches) {
 const form = $("#contactForm");
 const note = $("#formNote");
 const success = $("#success");
-const sendBtn = $(".btn-send", form);
+const sendBtn = $("#nextBtn");
 
-function validate() {
-  let ok = true;
+/* Stepper: one field at a time (name → email → company & role → message), progress ring, step dots */
+const LAST = 3;
+const STEPS = [
+  { title: "What's your name?", sub: "So I know who I'm replying to", icon: "i-user", focus: "f-name" },
+  { title: "Where can I reach you?", sub: "A work email works best", icon: "i-mail", focus: "f-email" },
+  { title: "A bit of context", sub: "Company is optional", icon: "i-briefcase", focus: "f-company" },
+  { sub: "A few lines is plenty", icon: "i-message", focus: "f-msg" },
+];
+const BY_INTENT = {
+  "Hire full-time": ["What's the role?", "Tell me about the role or project"],
+  "Freelance / contract": ["What are we building?", "Tell me about the project"],
+  "Just saying hi": ["Say hello", "Write me anything"],
+};
+const stepsEl = $("#steps"), stepEls = $$(".step", stepsEl), dotEls = $$("#dots i"), ring = $("#ring");
+const headEl = $(".step-head"), titleEl = $("#stepTitle"), subEl = $("#stepSub"), ringUse = $(".ring-icon use");
+const backBtn = $("#backBtn"), intentBox = $(".intent", form), msgLabel = $("label[for=f-msg]");
+let step = 0;
+
+const intentValue = () => form.intent.value;
+function copyFor(n) {
+  if (n < LAST) return STEPS[n];
+  return { ...STEPS[LAST], title: BY_INTENT[intentValue()][0] };
+}
+function go(n, { focus = true, instant = false } = {}) {
+  step = Math.max(0, Math.min(LAST, n));
+  stepEls.forEach((el, i) => { el.classList.toggle("active", i === step); el.classList.toggle("before", i < step); });
+  dotEls.forEach((d, i) => { d.classList.toggle("on", i === step); d.classList.toggle("done", i < step); });
+  ring.style.setProperty("--p", (step + 1) / (LAST + 1));
+  backBtn.hidden = step === 0;
+  sendBtn.classList.toggle("is-send", step === LAST);
+  sendBtn.setAttribute("aria-label", step === LAST ? "Send message" : "Next");
+  const c = copyFor(step);
+  headEl.classList.add("out");
+  setTimeout(() => {
+    titleEl.textContent = c.title; subEl.textContent = c.sub;
+    ringUse.setAttribute("href", "#" + c.icon);
+    headEl.classList.remove("out");
+  }, instant ? 0 : 150);
+  if (focus) setTimeout(() => $("#" + c.focus).focus({ preventScroll: true }), 380);
+}
+function applyIntent() {
+  const i = $$("input[name=intent]", form).findIndex(r => r.checked);
+  intentBox.style.setProperty("--i", Math.max(i, 0));
+  msgLabel.textContent = BY_INTENT[intentValue()][1];
+  if (step === LAST) titleEl.textContent = BY_INTENT[intentValue()][0];
+}
+function stepValid(n, focus = true) {
   const checks = [
-    ["f-name", v => v.trim().length > 1],
-    ["f-email", v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())],
-    ...($("#f-role").value === "Other" ? [["f-other", v => v.trim().length > 1]] : []),
-    ["f-msg", v => v.trim().length >= 10],
-  ];
+    [["f-name", v => v.trim().length > 1]],
+    [["f-email", v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())]],
+    $("#f-role").value === "Other" ? [["f-other", v => v.trim().length > 1]] : [],
+    [["f-msg", v => v.trim().length >= 10]],
+  ][n];
+  let ok = true;
   for (const [id, test] of checks) {
-    const input = $("#" + id);
-    const valid = test(input.value);
+    const input = $("#" + id), valid = test(input.value);
     input.closest(".field").classList.toggle("invalid", !valid);
     input.setAttribute("aria-invalid", String(!valid));
-    if (!valid && ok) { input.focus(); ok = false; }
+    if (!valid && ok) { ok = false; if (focus) input.focus({ preventScroll: true }); }
   }
+  if (!ok) { stepsEl.classList.remove("shake"); stepsEl.offsetWidth; stepsEl.classList.add("shake"); }
   return ok;
 }
+function validate() {   // final check before sending: jump back to the first step that needs fixing
+  for (let n = 0; n <= LAST; n++) if (!stepValid(n, false)) { go(n); return false; }
+  return true;
+}
+function onNext() {
+  if (step === LAST) { form.requestSubmit(); return; }
+  if (stepValid(step)) go(step + 1);
+}
+sendBtn.addEventListener("click", onNext);
+backBtn.addEventListener("click", () => go(step - 1));
+$$("input[name=intent]", form).forEach(r => r.addEventListener("change", applyIntent));
+form.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.isComposing) return;
+  const t = e.target;
+  if (t.tagName === "TEXTAREA") { if (e.ctrlKey || e.metaKey) { e.preventDefault(); form.requestSubmit(); } return; }
+  if (t.closest(".dropdown") || t.type === "radio" || t.tagName === "BUTTON") return;
+  if (t.tagName === "INPUT") { e.preventDefault(); onNext(); }
+});
+let typingTimer;
+form.addEventListener("input", () => {
+  ring.classList.add("typing");
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => ring.classList.remove("typing"), 900);
+});
 $$("input, textarea", form).forEach(el => el.addEventListener("input", () => el.closest(".field")?.classList.remove("invalid")));
+applyIntent();
+go(0, { focus: false, instant: true });
 
 function confetti() {
   if (reduceMotion) return;
@@ -731,6 +803,7 @@ function showSuccess(text) {
 form.addEventListener("submit", async e => {
   e.preventDefault();
   note.textContent = ""; note.classList.remove("error");
+  if (step < LAST) { onNext(); return; }
   if (!validate()) return;
   if (form._gotcha.value) return; // bot
 
@@ -739,6 +812,7 @@ form.addEventListener("submit", async e => {
   if (data.role === "Other") data.role = data.roleOther.trim();   // send what they typed as the role
   delete data.roleOther;
   sendBtn.classList.add("sending");
+  ring.classList.add("sending");
   $(".send-label", sendBtn).textContent = "Sending…";
 
   try {
@@ -758,12 +832,15 @@ form.addEventListener("submit", async e => {
     }
     form.reset();
     roleDD.reset();
+    applyIntent();
+    go(0, { focus: false });
   } catch {
     note.classList.add("error");
     note.innerHTML = `Couldn't send right now. Please email me at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.`;
   } finally {
     setTimeout(() => {
       sendBtn.classList.remove("sending");
+      ring.classList.remove("sending");
       $(".send-label", sendBtn).textContent = "Send message";
     }, 900);
   }
