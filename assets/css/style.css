@@ -366,9 +366,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @keyframes detailIn { from { opacity: 0; transform: translateY(8px); } }
 .projects { align-items: start; }
 .projects.no-anim .project, .projects.no-anim .p-panel { transition: none !important; }
-.project { transition: transform .4s var(--ease), border-color .4s, opacity .35s, margin-top .55s var(--ease), background-color .4s, box-shadow .55s; }
+.project { transition: transform .4s var(--ease), border-color .4s, opacity .35s, min-height .55s var(--ease), background-color .4s, box-shadow .55s; }
 .project.open { position: relative; z-index: 5; background-color: #10121b; border-color: rgba(124,92,255,.5); }
-.project.open.up { box-shadow: 0 -30px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(124,92,255,.25); }
+/* three views: medium (default), large (.open) and small (.compact = the neighbour of an open card; it gives its room to the open one) */
+.project:not(.wide) .p-cover { height: var(--cov); transition: height .55s var(--ease); }
+.project .p-body > p, .project .p-stack { max-height: 260px; transition: max-height .5s var(--ease), opacity .3s, margin-top .5s var(--ease); }
+.project.compact { min-height: 0 !important; }
+.project.compact:not(.wide) .p-cover { height: 96px; }
+.project.wide .p-cover { transition: min-height .55s var(--ease); }
+.project.wide.compact .p-cover { min-height: 0; }
+.project.compact .p-body > p, .project.compact .p-stack { max-height: 0; opacity: 0; margin-top: -12px; overflow: hidden; }
 .p-detail { display: grid; gap: 12px; padding-top: 14px; border-top: 1px dashed var(--border-2); font-size: 14.5px; }
 .p-detail b { display: block; font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); margin-bottom: 4px; font-weight: 500; }
 .p-detail p { margin: 0; color: var(--muted); }
@@ -580,8 +587,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .form textarea::-webkit-scrollbar-corner { background: transparent; }
 @supports not selector(::-webkit-scrollbar) { .form textarea, .dd-list { scrollbar-width: thin; scrollbar-color: #7c5cff transparent; } }
 /* the floating label gets a soft backing, so text scrolling up never collides with it */
-.form .field textarea:focus + label, .form .field textarea:not(:placeholder-shown) + label { top: 2px; left: 2px; right: 18px; padding: 8px 16px 12px; border-radius: 17px 17px 0 0; background: #0b0c14; }
-.form .field textarea { padding-top: 30px; }
+.form .field textarea:focus + label, .form .field textarea:not(:placeholder-shown) + label { top: 2px; left: 2px; right: 18px; height: 30px; box-sizing: border-box; padding: 8px 16px 0; border-radius: 17px 17px 0 0; background: #0b0c14; }
+.form .field textarea { padding-top: 33px; }
 .form .dd-btn { border: 0; border-radius: 18px; background: #0b0c14; box-shadow: inset 5px 5px 12px rgba(0,0,0,.65), inset -3px -3px 9px var(--neo-hi); }
 .form .dd-btn:hover { border: 0; }
 .form .dropdown.open .dd-btn, .form .dd-btn:focus-visible { border: 0; background: #0c0d17; box-shadow: inset 5px 5px 12px rgba(0,0,0,.65), inset -3px -3px 9px var(--neo-hi), 0 0 0 2px rgba(124,92,255,.55); }

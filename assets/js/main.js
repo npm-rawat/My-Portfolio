@@ -547,20 +547,20 @@ function setCase(card, open) {
   card.classList.toggle("open", open);
   $(".p-toggle", card).setAttribute("aria-expanded", String(open));
   panel.style.height = h + "px";
-  card.style.marginTop = open && card.classList.contains("up") ? -h + "px" : "";
-  if (!open) setTimeout(() => { if (!card.classList.contains("open")) card.classList.remove("up"); }, 600);
 }
 /* Masonry: the grid has 1px rows and every card spans as many as it really needs (+ the gap),
    so when one card grows, the card below its neighbour moves up under it and no hole is left. */
 const CARD_GAP = 22;
+const neighbours = new Map();
 function packCard(c) {
-  const mt = parseFloat(getComputedStyle(c).marginTop) || 0;   // negative while an upward card is open
-  c.style.gridRowEnd = "span " + Math.max(1, Math.ceil(c.offsetHeight + mt + CARD_GAP));
+  c.style.gridRowEnd = "span " + Math.max(1, Math.ceil(c.offsetHeight + CARD_GAP));
 }
 function layoutCards() {
   projectsEl.classList.add("no-anim");
-  caseCards.forEach(c => { if (c.classList.contains("open")) { c.classList.remove("up"); setCase(c, false); } c.style.minHeight = ""; c.style.gridRowEnd = ""; c.style.gridColumn = ""; });
+  caseCards.forEach(c => { if (c.classList.contains("open")) setCase(c, false); c.classList.remove("compact"); c.style.minHeight = ""; c.style.gridRowEnd = ""; c.style.gridColumn = ""; c.style.removeProperty("--cov"); });
   const vis = caseCards.filter(c => !c.classList.contains("hide"));
+  // pin each cover's height in px so it can animate between the medium and small view
+  vis.forEach(c => { if (!c.classList.contains("wide")) c.style.setProperty("--cov", $(".p-cover", c).offsetHeight + "px"); });
   // collapsed cards that sit side by side start with the same height
   const cols = getComputedStyle(projectsEl).gridTemplateColumns.split(" ").length;
   const rows = []; let cur = [];
@@ -576,14 +576,15 @@ function layoutCards() {
   });
   vis.forEach(packCard);
   projectsEl.offsetHeight;
-  // a card opens upward when nothing sits below it in its column and something sits above
-  const rect = vis.map(c => c.getBoundingClientRect());
+  // when a card opens, the card(s) right below it shrink to the small view (or the ones right above, if nothing is below)
   const overlap = (a, b) => b.left < a.right - 1 && b.right > a.left + 1;
+  const rect = vis.map(c => c.getBoundingClientRect());
   vis.forEach((c, i) => {
     const a = rect[i];
-    const below = rect.some((b, j) => j !== i && b.top >= a.bottom - 1 && overlap(a, b));
-    const above = rect.some((b, j) => j !== i && b.bottom <= a.top + 1 && overlap(a, b));
-    c.dataset.dir = !below && above ? "up" : "down";
+    const below = vis.filter((_, j) => j !== i && rect[j].top >= a.bottom - 1 && overlap(a, rect[j]));
+    const above = vis.filter((_, j) => j !== i && rect[j].bottom <= a.top + 1 && overlap(a, rect[j]));
+    const near = (list, key, pick) => { const v = pick(...list.map(x => x.getBoundingClientRect()[key])); return list.filter(x => Math.abs(x.getBoundingClientRect()[key] - v) < 3); };
+    neighbours.set(c, below.length ? near(below, "top", Math.min) : above.length ? near(above, "bottom", Math.max) : []);
   });
   requestAnimationFrame(() => projectsEl.classList.remove("no-anim"));
 }
@@ -591,7 +592,8 @@ caseCards.forEach(card => {
   $(".p-toggle", card).addEventListener("click", () => {
     const opening = !card.classList.contains("open");
     caseCards.forEach(c => { if (c !== card && c.classList.contains("open")) setCase(c, false); });
-    card.classList.toggle("up", opening && card.dataset.dir === "up");
+    caseCards.forEach(c => c.classList.remove("compact"));
+    if (opening) (neighbours.get(card) || []).forEach(n => n.classList.add("compact"));
     setCase(card, opening);
     if (!opening) return;
     setTimeout(() => {   // bring the opened card fully into view once it has finished growing
